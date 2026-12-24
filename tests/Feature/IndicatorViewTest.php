@@ -167,3 +167,27 @@ it('announces location and status once subscribed, and asks members for theirs',
         ->and($html)->toContain(".listenForWhisper('state-requested', () => {")
         ->and($html)->not->toContain("this.announceStatus()\n                        this.logEnter()");
 });
+
+describe('navigation without a page load', function (): void {
+    $render = fn (): string => view('filament-presence::indicator', [
+        'roomKey' => 'products-abc',
+        'channelName' => 'filament-presence.products-abc',
+        'url' => 'https://app/admin/products',
+        'label' => 'Products',
+        'currentUserId' => '1',
+    ])->render();
+
+    it('leaves the room of the previous page with the config of that page', function () use ($render): void {
+        // leaveRoom() takes the channel from the config. It used to run after the
+        // config of the new page was read, so nobody ever left the previous room.
+        expect($render())->toMatch('/this\.config = previous\s+this\.leaveRoom\(\)\s+this\.config = next\s+this\.joinRoom\(\)/');
+    });
+
+    it('forgets the room on a page that has none', function () use ($render): void {
+        expect($render())->toMatch('/this\.config = null\s+if \(!el\) return/');
+    });
+
+    it('does not tell the previous room the address of the next page', function () use ($render): void {
+        expect($render())->toMatch('/new URL\(this\.currentUrl\)\.pathname !==\s+window\.location\.pathname\s+\)\s+return/');
+    });
+});

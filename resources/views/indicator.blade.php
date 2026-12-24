@@ -159,6 +159,9 @@
                         const el = document.querySelector(
                             '[data-filament-presence-config]',
                         )
+                        // A page without a carrier has no room. Keeping the previous
+                        // config would leave this tab in the room of the page it left.
+                        this.config = null
                         if (!el) return
                         try {
                             this.config = JSON.parse(el.textContent)
@@ -254,22 +257,27 @@
                     // Called after each SPA navigation: switch to the new page's room
                     // (or just re-announce the URL when we stayed in the same room).
                     reconfigure() {
-                        const previousChannel = this.config?.channel
+                        const previous = this.config
                         this.readConfig()
-
-                        if (!this.config) {
-                            this.leaveRoom()
-                            return
-                        }
+                        const next = this.config
 
                         if (!window.Echo) return
 
-                        if (this.config.channel !== previousChannel) {
-                            this.leaveRoom()
-                            this.joinRoom()
-                        } else {
-                            this.syncUrl()
+                        if (next && next.channel === previous?.channel) {
+                            if (window.location.href !== this.currentUrl) {
+                                this.announceUrl()
+                            }
+                            return
                         }
+
+                        // leaveRoom() reads the channel and the room key from the
+                        // config, so it has to see the room being left. With the new
+                        // one it left a channel nobody had joined, and this user
+                        // stayed visible on every page visited in this tab.
+                        this.config = previous
+                        this.leaveRoom()
+                        this.config = next
+                        this.joinRoom()
                     },
 
                     installGlobalListeners() {
@@ -322,6 +330,20 @@
                     syncUrl() {
                         if (!this.config) return
                         if (window.location.href === this.currentUrl) return
+                        // Another path is another page, and maybe another room. The
+                        // address changes before `livewire:navigated`, while this tab
+                        // is still in the old room, whose members may have no access
+                        // to the new page. reconfigure() announces it where it belongs.
+                        if (
+                            this.currentUrl &&
+                            new URL(this.currentUrl).pathname !==
+                                window.location.pathname
+                        )
+                            return
+                        this.announceUrl()
+                    },
+
+                    announceUrl() {
                         this.currentUrl = window.location.href
                         this.config.url = window.location.href
                         this.announceLocation()
