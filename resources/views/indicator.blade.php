@@ -39,8 +39,14 @@
 {{-- Per-page config carrier. This element is re-rendered by the render hook on
      every page, so it is intentionally NOT inside @persist: after an SPA
      (wire:navigate) navigation the persisted indicator reads it to learn the new
-     room / URL / heading and switch presence channels accordingly. --}}
-<script type="application/json" data-filament-presence-config>@json($config)</script>
+     room / URL / heading and switch presence channels accordingly.
+
+     wire:ignore keeps the config of the page load. A Livewire update (filters,
+     sorting, saving) renders this again under the path of the update endpoint,
+     which is one room for the whole panel. The back button restores the page as it
+     was left, so without it this tab would join that room and announce the address
+     and heading of the page to people who may have no access to it. --}}
+<script type="application/json" data-filament-presence-config wire:ignore>@json($config)</script>
 
 {{-- Registered once via @assets so the component definition + styles survive
      wire:navigate page swaps (a plain inline <script> is not re-executed on SPA

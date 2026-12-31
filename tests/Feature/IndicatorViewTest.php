@@ -125,7 +125,7 @@ describe('translations', function (): void {
         app()->setLocale('pl');
         $html = $render();
 
-        preg_match('/<script type="application\/json" data-filament-presence-config>(.*?)<\/script>/s', $html, $carrier);
+        preg_match('/<script type="application\/json" data-filament-presence-config[^>]*>(.*?)<\/script>/s', $html, $carrier);
 
         expect(json_decode($carrier[1], true)['i18n'])->toBe(['goToView' => 'przejdź do tego widoku', 'user' => 'Użytkownik'])
             ->and($html)->toContain('this.config?.i18n?.goToView')
@@ -185,6 +185,13 @@ describe('navigation without a page load', function (): void {
 
     it('forgets the room on a page that has none', function () use ($render): void {
         expect($render())->toMatch('/this\.config = null\s+if \(!el\) return/');
+    });
+
+    it('keeps the room of the page through a Livewire update', function () use ($render): void {
+        // An update renders the view under the path of the update endpoint. The
+        // back button restores the page with the config it was left with, so the
+        // config of the page load must not be morphed into that one.
+        expect($render())->toMatch('/<script[^>]*\sdata-filament-presence-config[^>]*\swire:ignore[\s>]/');
     });
 
     it('does not tell the previous room the address of the next page', function () use ($render): void {
