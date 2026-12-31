@@ -107,7 +107,7 @@ FilamentPresencePlugin::make()->hideWhen(fn (): bool => session()->has('imperson
 ## Rooms, channels and members
 
 - **Room key**: `DerivesRoomKey::roomKey($request->path())`. Default `RoomKey::for()`: slug of the path plus a 10-char hash, query string ignored. So `/admin/orders?tableFilters=...` and `/admin/orders` are one room, `/admin/orders/5/edit` is its own. Must stay `[A-Za-z0-9_-]`, one segment.
-- **Channel name**: `ResolvesPresenceChannel::channelName($roomKey)`, default `filament-presence.{roomKey}`. Return the name **without** the `presence-` prefix; Echo adds it.
+- **Channel name**: `ResolvesPresenceChannel::channelName($roomKey)`, default `filament-presence.{roomKey}`. The plugin passes `RoomKey::forChannel()` of the room key here (keyed with `APP_KEY`), not the room key itself, unless the host binds its own `DerivesRoomKey` **and** sets `register_default_channel` to `false`. Return the name **without** the `presence-` prefix; Echo adds it.
 - **Member payload**: `ResolvesPresenceMember::resolve($user): PresenceMember` (`id`, `name`, `avatarUrl`, `profileUrl`, `state`). Default: auth identifier, `$user->name`, `getFilamentAvatarUrl()` when the model has it, no `profileUrl` (the avatar then links nowhere).
 
 All three are bound with `bindIf`, so a host binding in a service provider's `register()` wins:
@@ -138,7 +138,7 @@ The payload is broadcast to everyone in the room: put nothing private in it.
 
 ### Authorization and multi-tenancy (important)
 
-The bundled channel `filament-presence.{roomKey}` admits **every authenticated user** of the broadcasting guard to **every room**, and room keys are deterministic (derived from the path). That is fine for one panel of mutually trusted staff. With tenants, several panels sharing a guard, or customers on the same guard, register your own channel that checks access, and name it through a channel resolver:
+The bundled channel `filament-presence.{roomKey}` admits **every authenticated user** of the broadcasting guard who knows the key in the channel name. That key is derived with `APP_KEY`, so a browser only gets it from a page it was allowed to open; it stays the same for a path, so it also outlives a permission that is taken away later, and equal paths of two tenants share it. With tenants, several panels sharing a guard, or customers on the same guard, register your own channel that checks access, and name it through a channel resolver:
 
 ```php
 // AppServiceProvider::register()
