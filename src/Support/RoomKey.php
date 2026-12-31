@@ -21,4 +21,15 @@ final class RoomKey
 
         return $slug . '-' . $hash;
     }
+
+    /**
+     * The key a room goes by in its channel name. A room key can be worked out
+     * from an address, so on its own it would let anyone the broadcasting guard
+     * knows into the room of a page they may not open. This one takes the app
+     * key as well: a browser only learns it from a page rendered for it.
+     */
+    public static function forChannel(string $roomKey): string
+    {
+        return substr(hash_hmac('sha256', 'filament-presence:' . $roomKey, (string) config('app.key')), 0, 40);
+    }
 }

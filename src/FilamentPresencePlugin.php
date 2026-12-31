@@ -10,6 +10,8 @@ use Filament\Panel;
 use Filament\View\PanelsRenderHook;
 use Happenv\FilamentPresence\Contracts\DerivesRoomKey;
 use Happenv\FilamentPresence\Contracts\ResolvesPresenceChannel;
+use Happenv\FilamentPresence\Support\DefaultRoomKeyDeriver;
+use Happenv\FilamentPresence\Support\RoomKey;
 use Livewire\Livewire;
 
 class FilamentPresencePlugin implements Plugin
@@ -64,15 +66,30 @@ class FilamentPresencePlugin implements Plugin
         }
 
         $request = request();
-        $roomKey = app(DerivesRoomKey::class)->roomKey($request->path());
+        $deriver = app(DerivesRoomKey::class);
+        $roomKey = $deriver->roomKey($request->path());
 
         return view('filament-presence::indicator', [
             'roomKey' => $roomKey,
-            'channelName' => app(ResolvesPresenceChannel::class)->channelName($roomKey),
+            'channelName' => app(ResolvesPresenceChannel::class)->channelName($this->channelKey($deriver, $roomKey)),
             'url' => $request->fullUrl(),
             'label' => $this->currentLabel(),
             'currentUserId' => (string) (auth(config('filament-presence.guard'))->id() ?? ''),
         ])->render();
+    }
+
+    /**
+     * A host with both its own room keys and its own channel may read the key in
+     * its authorization callback (e.g. to find the record), so it gets the key as
+     * it derived it, and decides there who may join.
+     */
+    private function channelKey(DerivesRoomKey $deriver, string $roomKey): string
+    {
+        if (! $deriver instanceof DefaultRoomKeyDeriver && ! config('filament-presence.register_default_channel', true)) {
+            return $roomKey;
+        }
+
+        return RoomKey::forChannel($roomKey);
     }
 
     private function shouldCollect(): bool

@@ -225,6 +225,13 @@ Broadcast::channel('my-prefix.{roomKey}', fn ($user, string $roomKey) =>
 Then return the matching name from your `ResolvesPresenceChannel` so the client
 subscribes to the same channel.
 
+The `{roomKey}` in a channel name is not the room key of the session log: it is
+derived from it with your `APP_KEY`, so a browser can only learn it from a page it
+was allowed to open. If your callback has to read the key, for example to find the
+record and check access to it, bind your own `DerivesRoomKey` and set
+`register_default_channel` to `false`: the key then reaches your callback exactly as
+you derived it, and your callback decides who may join.
+
 ## Translations
 
 The indicator's own strings — the "go to their view" link and the fallback name for a member without one — ship in every locale Filament ships:
