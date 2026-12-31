@@ -2,6 +2,22 @@
 
 All notable changes to `filament-presence` are documented in this file. Each section is written automatically from the GitHub release notes when a release is published — do not edit it by hand.
 
+## v1.2.5 - 2026-12-31
+
+<!-- Release notes generated using configuration in .github/release.yml at 1.x -->
+### What's Changed
+
+#### Dependencies
+
+* chore(deps): bump the github-actions group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/happenv-com/filament-presence/pull/23
+
+#### Other
+
+* fix: name presence channels by a key that cannot be derived from the page address by @webard in https://github.com/happenv-com/filament-presence/pull/25
+* fix: keep the presence room of the page through a Livewire update by @webard in https://github.com/happenv-com/filament-presence/pull/26
+
+**Full Changelog**: https://github.com/happenv-com/filament-presence/compare/v1.2.4...v1.2.5
+
 ## v1.2.3 - 2026-11-11
 
 <!-- Release notes generated using configuration in .github/release.yml at 1.x -->
@@ -56,6 +72,7 @@ $panel->plugin(FilamentPresencePlugin::make()->hideWhen(fn (): bool => $imperson
 
 
 
+
 ```
 Ukrywa tylko klienta — trasy logujące i autoryzację kanału trzeba odmówić po stronie aplikacji (README). Bez zmian łamiących: domyślnie widoczny.
 
@@ -103,6 +120,7 @@ Odrzucony `fetch` (chwilowy brak sieci) świadomie **nie** kończy sesji — zos
 ```php
 // config/filament-presence.php
 'reload_on_session_expiry' => true, // domyślnie
+
 
 
 
